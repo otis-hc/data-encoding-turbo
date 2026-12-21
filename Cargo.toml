@@ -1,0 +1,82 @@
+[package]
+name = "data-encoding-turbo"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+authors = ["Hacer-Bark <hacer.bark@proton.me>"]
+license = "0BSD OR Apache-2.0"
+description = "A SIMD drop-in replacement for data-encoding, with no unsafe of its own"
+repository = "https://tee-git.com/hacer-bark/data-encoding-turbo"
+documentation = "https://docs.rs/data-encoding-turbo"
+keywords = ["base64", "base32", "hex", "simd", "encoding"]
+categories = ["encoding", "hardware-support", "no-std"]
+include = [
+    "/src", "/tests", "/benches/**/*.rs",
+    "/LICENSE-*", "/README.md", "/CHANGELOG.md",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[features]
+default = ["std"]
+std = ["alloc", "base58-turbo?/std", "cpu-dispatch/std", "base32-turbo/std", "base64-turbo/std", "hex-turbo/std"]
+alloc = []
+# The `base58` module.
+base58 = ["dep:base58-turbo"]
+# SIMD128 kernels on `wasm32`; the module then loads only on engines with SIMD.
+wasm-simd = ["base32-turbo/wasm-simd", "base64-turbo/wasm-simd", "hex-turbo/wasm-simd"]
+
+[dependencies]
+base32-turbo = { version = "0.1", default-features = false }
+base58-turbo = { version = "0.4.3", default-features = false, optional = true }
+base64-turbo = { version = "0.6.3", default-features = false }
+hex-turbo = { version = "0.5", default-features = false }
+
+[target.'cfg(any(target_feature = "sse2", all(target_arch = "aarch64", target_feature = "neon")))'.dependencies]
+cpu-dispatch = { version = "0.2", default-features = false }
+
+[dev-dependencies]
+# The reference for differential tests.
+data-encoding = "2.11"
+data-encoding-macro = "0.1"
+rand = "0.10"
+
+# Rayon, a default feature, rejects wasm; the unit and integration tests run there.
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+criterion = { version = "0.8", features = ["html_reports"] }
+
+[lints.rust]
+warnings = "deny"
+future_incompatible = { level = "deny", priority = -1 }
+unused = { level = "deny", priority = -1 }
+missing_docs = "deny"
+missing_debug_implementations = "deny"
+unreachable_pub = "deny"
+unsafe_code = "deny"
+unexpected_cfgs = { level = "deny", check-cfg = ['cfg(docsrs)'] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+cargo = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+exit = "deny"
+# Contradicts rustc's unreachable_pub.
+redundant_pub_crate = "allow"
+
+[lints.rustdoc]
+all = { level = "deny", priority = -1 }
+broken_intra_doc_links = "deny"
+
+[[bench]]
+name = "encoding_bench"
+harness = false
+required-features = ["alloc"]

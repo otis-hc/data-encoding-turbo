@@ -1,0 +1,5 @@
+# Deliberate API differences, read by `tools/api_compat.py`:
+#   <crate as rustdoc names it> <public path> <reason>
+
+# A hidden field: the table, which callers build through `Encoding::internal_new`.
+data_encoding Encoding::0 the table is private here, with the kernels it picks beside it
